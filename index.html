@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#8a4b12">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Order Roti">
+<title>Pengingat Order Roti</title>
+<style>
+  :root{--bg:#fdf6ec;--card:#fff;--ink:#33241a;--muted:#8a7462;--accent:#b45f06;--accent-dark:#8a4b12;--accent-soft:#fdeeda;--red:#c0271b;--red-soft:#fdecea;--green:#1e7a3c;--green-soft:#e6f4ea;--amber-soft:#fff3d6;--line:#efe0cd;--radius:16px}
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--ink);font-size:17px;line-height:1.45}
+  .wrap{max-width:640px;margin:0 auto;padding:16px 14px 48px}
+  header{padding:10px 2px 4px} h1{font-size:26px;margin:0;letter-spacing:-.02em}
+  header p{margin:4px 0 0;color:var(--muted);font-size:15px}
+  .banner{display:none;margin-top:14px;padding:14px 16px;border-radius:var(--radius);background:var(--amber-soft);border:1.5px solid #f0cf8a}
+  .banner.show{display:block}.banner b{color:var(--accent-dark)}
+  .banner .sub{display:block;margin-top:2px;font-size:15px;color:#7a5a1e}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:16px;margin-top:16px;box-shadow:0 1px 3px rgba(90,55,10,.06)}
+  .card h2{font-size:18px;margin:0 0 12px}
+  label{display:block;font-size:14px;font-weight:600;color:var(--muted);margin:12px 0 5px}
+  label:first-of-type{margin-top:0}
+  input,textarea{width:100%;font:inherit;font-size:17px;padding:13px 14px;border:1.5px solid var(--line);border-radius:12px;background:#fffdf9;color:var(--ink)}
+  input:focus,textarea:focus{outline:2px solid var(--accent);border-color:var(--accent)}
+  textarea{resize:vertical;min-height:52px}
+  .row{display:flex;gap:10px}.row>div{flex:1}
+  .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;font:inherit;font-weight:700;border:0;border-radius:12px;cursor:pointer;padding:14px 18px;min-height:52px}
+  .btn:active{transform:scale(.98)}
+  .btn-main{flex:1;background:var(--accent);color:#fff;font-size:18px}
+  .btn-ghost{background:var(--accent-soft);color:var(--accent-dark);font-size:15px;padding:10px 14px;min-height:46px}
+  .btn-done{background:var(--green-soft);color:var(--green);flex:1}
+  .btn-del{background:var(--red-soft);color:var(--red)}
+  .btn-edit{background:#f3ece2;color:var(--ink)}
+  .form-actions{display:flex;gap:10px;margin-top:16px}
+  #btnBatalEdit{display:none}
+  .group-title{display:flex;align-items:center;gap:10px;margin:26px 2px 10px;font-size:15px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+  .group-title::after{content:"";flex:1;height:1px;background:var(--line)}
+  .group-title .count{background:var(--accent-soft);color:var(--accent-dark);border-radius:999px;padding:1px 10px;font-size:14px}
+  .group-title.late{color:var(--red)}.group-title.late .count{background:var(--red-soft);color:var(--red)}
+  .order{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:14px 16px;margin-bottom:12px;box-shadow:0 1px 3px rgba(90,55,10,.06)}
+  .order.late{border:1.5px solid #f0b3ad;background:#fffafa}.order.done{opacity:.62}
+  .order .top{display:flex;justify-content:space-between;gap:12px;align-items:baseline}
+  .order .name{font-size:20px;font-weight:800;overflow-wrap:anywhere}
+  .order .when{white-space:nowrap;font-weight:700;color:var(--accent-dark);font-size:16px}
+  .order.late .when{color:var(--red)}
+  .order .what{margin-top:4px;overflow-wrap:anywhere}.order .qty{font-weight:700}
+  .order .note{margin-top:3px;color:var(--muted);font-size:15px;overflow-wrap:anywhere}
+  .late-tag{display:inline-block;margin-top:6px;background:var(--red);color:#fff;font-size:13px;font-weight:800;border-radius:999px;padding:2px 10px}
+  .order .actions{display:flex;gap:10px;margin-top:12px}
+  .empty{text-align:center;color:var(--muted);padding:28px 16px}
+  footer{margin-top:34px;padding-top:16px;border-top:1px solid var(--line)}
+  .foot-row{display:flex;flex-wrap:wrap;gap:10px}
+  .honest{color:var(--muted);font-size:14px;margin-top:14px}
+  .toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%) translateY(80px);background:#33241a;color:#fff;padding:12px 20px;border-radius:999px;font-weight:600;opacity:0;transition:.25s;z-index:50;max-width:92vw;text-align:center}
+  .toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header><h1>🍞 Pengingat Order Roti</h1><p>Order terdekat selalu di atas.</p></header>
+  <div class="banner" id="banner" role="status"></div>
+  <section class="card">
+    <h2 id="formTitle">Tambah order</h2>
+    <label for="fNama">Nama pemesan</label>
+    <input id="fNama" type="text" placeholder="cth. Bu Sari" autocomplete="off">
+    <div class="row">
+      <div><label for="fTanggal">Tanggal</label><input id="fTanggal" type="date"></div>
+      <div><label for="fJam">Jam</label><input id="fJam" type="time"></div>
+    </div>
+    <label for="fPesanan">Pesanan roti</label>
+    <input id="fPesanan" type="text" placeholder="cth. Roti manis cokelat" autocomplete="off">
+    <label for="fJumlah">Jumlah</label>
+    <input id="fJumlah" type="text" placeholder="cth. 100 pcs / 5 box" autocomplete="off">
+    <label for="fCatatan">Catatan singkat (boleh kosong)</label>
+    <textarea id="fCatatan" placeholder="cth. Diantar, bayar di tempat"></textarea>
+    <div class="form-actions">
+      <button class="btn btn-main" id="btnSimpan" type="button">+ Simpan order</button>
+      <button class="btn btn-ghost" id="btnBatalEdit" type="button">Batal</button>
+    </div>
+  </section>
+  <main id="daftar"></main>
+  <footer>
+    <div class="foot-row">
+      <button class="btn btn-ghost" id="btnNotif" type="button">🔔 Aktifkan notifikasi</button>
+      <button class="btn btn-ghost" id="btnEkspor" type="button">⬇ Backup</button>
+      <button class="btn btn-ghost" id="btnImpor" type="button">⬆ Pulihkan</button>
+      <input type="file" id="fileImpor" accept="application/json,.json" hidden>
+    </div>
+    <p class="honest">Pengingat di atas dan notifikasi hanya muncul saat aplikasi dibuka (notifikasi perlu izin). Ini bukan alarm latar belakang — buka aplikasi ini tiap pagi untuk melihat order hari ini. Data tersimpan otomatis di HP ini; pakai tombol Backup untuk menyimpan salinan file-nya.</p>
+  </footer>
+</div>
+<div class="toast" id="toast"></div>
+<script>
+"use strict";
+const KEY="orderRotiSimple.v1"; const $=id=>document.getElementById(id);
+let orders=[], editId=null;
+const pad=n=>String(n).padStart(2,"0");
+const dateStr=d=>d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate());
+const todayStr=()=>dateStr(new Date());
+const tomorrowStr=()=>{const d=new Date();d.setDate(d.getDate()+1);return dateStr(d);};
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+function save(){try{localStorage.setItem(KEY,JSON.stringify(orders));}catch(e){}}
+function load(){
+  try{const raw=localStorage.getItem(KEY);
+    if(raw){orders=JSON.parse(raw);if(!Array.isArray(orders))orders=[];return;}}catch(e){}
+  orders=[
+    {id:uid(),nama:"Bu Sari (contoh)",tanggal:todayStr(),jam:"07:00",pesanan:"Roti manis cokelat",jumlah:"100 pcs",catatan:"Diantar pagi",selesai:false},
+    {id:uid(),nama:"Pak Budi (contoh)",tanggal:tomorrowStr(),jam:"09:00",pesanan:"Bolu pandan",jumlah:"5 box",catatan:"Diambil sendiri",selesai:false}];
+  save();
+}
+const sortOrders=l=>l.slice().sort((a,b)=>(a.tanggal+" "+(a.jam||"99:99")).localeCompare(b.tanggal+" "+(b.jam||"99:99")));
+function fmtTanggal(s){const d=new Date(s+"T00:00:00");return isNaN(d)?s:d.toLocaleDateString("id-ID",{weekday:"short",day:"numeric",month:"short"});}
+const fmtJam=j=>j?j.replace(":","."):"";
+function groups(){
+  const t=todayStr(),b=tomorrowStr(),aktif=sortOrders(orders.filter(o=>!o.selesai));
+  return{lewat:aktif.filter(o=>o.tanggal<t),hariIni:aktif.filter(o=>o.tanggal===t),
+    besok:aktif.filter(o=>o.tanggal===b),berikut:aktif.filter(o=>o.tanggal>b),
+    selesai:sortOrders(orders.filter(o=>o.selesai)).reverse()};
+}
+function orderCard(o,late){
+  const when=(o.tanggal===todayStr()?"Hari ini":o.tanggal===tomorrowStr()?"Besok":fmtTanggal(o.tanggal))+(o.jam?" · "+fmtJam(o.jam):"");
+  return `<article class="order${late?" late":""}${o.selesai?" done":""}">
+    <div class="top"><div class="name">${esc(o.nama)}</div><div class="when">${esc(when)}</div></div>
+    <div class="what">${esc(o.pesanan)}${o.jumlah?` — <span class="qty">${esc(o.jumlah)}</span>`:""}</div>
+    ${o.catatan?`<div class="note">${esc(o.catatan)}</div>`:""}
+    ${late?`<span class="late-tag">Sudah lewat, belum selesai</span>`:""}
+    <div class="actions">
+      ${o.selesai?`<button class="btn btn-done" data-act="undo" data-id="${o.id}">↩ Belum selesai</button>`
+                 :`<button class="btn btn-done" data-act="done" data-id="${o.id}">✓ Selesai</button>`}
+      <button class="btn btn-edit" data-act="edit" data-id="${o.id}">Ubah</button>
+      <button class="btn btn-del" data-act="del" data-id="${o.id}">Hapus</button>
+    </div></article>`;
+}
+function render(){
+  const g=groups(),banner=$("banner");
+  if(g.lewat.length||g.hariIni.length||g.besok.length){
+    let h="";
+    if(g.lewat.length)h+=`<b>${g.lewat.length} order sudah lewat</b> dan belum selesai. `;
+    if(g.hariIni.length){const p=g.hariIni[0];h+=`<b>${g.hariIni.length} order hari ini</b>, terdekat${p.jam?" jam "+fmtJam(p.jam):""} — ${esc(p.nama)}.`;}
+    else if(g.besok.length){const p=g.besok[0];h+=`<b>${g.besok.length} order besok</b>, terdekat${p.jam?" jam "+fmtJam(p.jam):""} — ${esc(p.nama)}.`;}
+    if(g.hariIni.length&&g.besok.length)h+=`<span class="sub">Besok ada ${g.besok.length} order lagi.</span>`;
+    banner.innerHTML="⏰ "+h;banner.classList.add("show");
+  }else{banner.classList.remove("show");banner.innerHTML="";}
+  const sec=(j,l,late=false)=>l.length?`<div class="group-title${late?" late":""}">${j}<span class="count">${l.length}</span></div>`+l.map(o=>orderCard(o,late)).join(""):"";
+  $("daftar").innerHTML=sec("Sudah lewat",g.lewat,true)+sec("Hari ini",g.hariIni)+sec("Besok",g.besok)+sec("Berikutnya",g.berikut)+sec("Selesai",g.selesai)
+    ||`<div class="empty">Belum ada order.<br>Tambahkan order pertama di atas 👆</div>`;
+}
+let toastTimer=null;
+function toast(m){const t=$("toast");t.textContent=m;t.classList.add("show");clearTimeout(toastTimer);toastTimer=setTimeout(()=>t.classList.remove("show"),2600);}
+function resetForm(){
+  editId=null;$("formTitle").textContent="Tambah order";$("btnSimpan").textContent="+ Simpan order";
+  $("btnBatalEdit").style.display="none";
+  $("fNama").value="";$("fPesanan").value="";$("fJumlah").value="";$("fCatatan").value="";
+  $("fTanggal").value=todayStr();$("fJam").value="";
+}
+$("btnSimpan").addEventListener("click",()=>{
+  const nama=$("fNama").value.trim(),tanggal=$("fTanggal").value,pesanan=$("fPesanan").value.trim();
+  if(!nama){toast("Nama pemesan belum diisi");$("fNama").focus();return;}
+  if(!tanggal){toast("Tanggal belum dipilih");$("fTanggal").focus();return;}
+  if(!pesanan){toast("Pesanan roti belum diisi");$("fPesanan").focus();return;}
+  const data={nama,tanggal,jam:$("fJam").value,pesanan,jumlah:$("fJumlah").value.trim(),catatan:$("fCatatan").value.trim()};
+  if(editId){const o=orders.find(x=>x.id===editId);if(o)Object.assign(o,data);toast("Order diperbarui ✓");}
+  else{orders.push({id:uid(),...data,selesai:false});toast("Order tersimpan ✓");}
+  save();resetForm();render();
+});
+$("btnBatalEdit").addEventListener("click",resetForm);
+$("daftar").addEventListener("click",e=>{
+  const btn=e.target.closest("button[data-act]");if(!btn)return;
+  const o=orders.find(x=>x.id===btn.dataset.id);if(!o)return;
+  if(btn.dataset.act==="done"){o.selesai=true;save();render();toast("Selesai ✓ "+o.nama);}
+  else if(btn.dataset.act==="undo"){o.selesai=false;save();render();}
+  else if(btn.dataset.act==="del"){
+    if(confirm("Hapus order "+o.nama+"?")){orders=orders.filter(x=>x.id!==o.id);if(editId===o.id)resetForm();save();render();toast("Order dihapus");}}
+  else if(btn.dataset.act==="edit"){
+    editId=o.id;$("formTitle").textContent="Ubah order";$("btnSimpan").textContent="Simpan perubahan";
+    $("btnBatalEdit").style.display="";
+    $("fNama").value=o.nama;$("fTanggal").value=o.tanggal;$("fJam").value=o.jam||"";
+    $("fPesanan").value=o.pesanan;$("fJumlah").value=o.jumlah||"";$("fCatatan").value=o.catatan||"";
+    window.scrollTo({top:0,behavior:"smooth"});
+  }
+});
+function notifyReminder(){
+  if(!("Notification" in window)||Notification.permission!=="granted")return;
+  const g=groups(),n=g.lewat.length+g.hariIni.length;if(!n)return;
+  const p=g.lewat[0]||g.hariIni[0];
+  try{new Notification("Pengingat Order Roti",{body:`${n} order perlu perhatian. Terdekat: ${p.nama}${p.jam?" jam "+fmtJam(p.jam):""} — ${p.pesanan} ${p.jumlah||""}`.trim()});}catch(e){}
+}
+$("btnNotif").addEventListener("click",async()=>{
+  if(!("Notification" in window)){toast("Browser ini tidak mendukung notifikasi");return;}
+  if(Notification.permission==="granted"){toast("Notifikasi sudah aktif ✓");notifyReminder();return;}
+  const izin=await Notification.requestPermission();
+  toast(izin==="granted"?"Notifikasi aktif ✓":"Notifikasi tidak diizinkan");
+  if(izin==="granted")notifyReminder();
+});
+$("btnEkspor").addEventListener("click",()=>{
+  const isi=JSON.stringify({app:"order-roti-simple",versi:1,orders},null,2);
+  const nama="backup-order-roti-"+todayStr()+".json";
+  const fileBackup=new File([isi],nama,{type:"application/json"});
+  if(navigator.canShare&&navigator.canShare({files:[fileBackup]})){
+    navigator.share({files:[fileBackup],title:nama}).then(()=>toast("Backup dibagikan ✓")).catch(()=>{});
+    return;
+  }
+  if(window.AndroidBridge&&AndroidBridge.saveTextFile){
+    AndroidBridge.saveTextFile(nama,isi);
+    return;
+  }
+  const blob=new Blob([isi],{type:"application/json"});
+  const a=document.createElement("a");a.href=URL.createObjectURL(blob);
+  a.download=nama;document.body.appendChild(a);a.click();a.remove();
+  setTimeout(()=>URL.revokeObjectURL(a.href),2000);toast("File backup diunduh ✓");
+});
+$("btnImpor").addEventListener("click",()=>$("fileImpor").click());
+$("fileImpor").addEventListener("change",e=>{
+  const f=e.target.files[0];e.target.value="";if(!f)return;
+  f.text().then(txt=>{
+    const data=JSON.parse(txt),list=Array.isArray(data)?data:data.orders;
+    if(!Array.isArray(list))throw new Error("format");
+    if(!confirm("Pulihkan "+list.length+" order dari backup? Data sekarang diganti."))return;
+    orders=list.filter(o=>o&&o.nama&&o.tanggal).map(o=>({id:o.id||uid(),nama:String(o.nama),
+      tanggal:String(o.tanggal),jam:o.jam||"",pesanan:String(o.pesanan||""),
+      jumlah:o.jumlah||"",catatan:o.catatan||"",selesai:!!o.selesai}));
+    save();resetForm();render();toast("Backup dipulihkan ✓");
+  }).catch(()=>toast("File backup tidak terbaca"));
+});
+load();resetForm();render();notifyReminder();
+</script>
+</body>
+</html>
